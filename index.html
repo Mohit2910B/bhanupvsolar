@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Bhanu PV Solar local proposal and quotation generator.">
+  <title>Bhanu PV Solar | Smart Quotation Generator</title>
+  <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+  <input id="import-file" type="file" accept="application/json" hidden>
+
+  <main id="app-shell" class="app-shell">
+    <aside class="sidebar no-print">
+      <div class="side-brand">
+        <img class="brand-logo" src="bhanu-pv-solar-logo.png" alt="Bhanu PV Solar logo">
+      </div>
+      <nav class="side-nav" aria-label="Primary navigation">
+        <button class="nav-link active" data-view-target="dashboard-view"><span>01</span> Overview</button>
+        <button class="nav-link" data-view-target="editor-view"><span>02</span> New quotation</button>
+        <button class="nav-link" data-view-target="history-view"><span>03</span> Old quotations</button>
+      </nav>
+      <div class="sidebar-bottom">
+        <button class="text-action" id="export-backup-btn">Export backup</button>
+        <button class="text-action" id="import-backup-btn">Import backup</button>
+        <p>Local, private and offline-ready.<br>Stored in this browser only.</p>
+      </div>
+    </aside>
+
+    <section class="main-area">
+      <header class="topbar no-print">
+        <button class="mobile-menu" id="mobile-menu" aria-label="Toggle navigation">Menu</button>
+        <div>
+          <p class="eyebrow" id="view-eyebrow">BHANU PV SOLAR PVT. LTD.</p>
+          <h1 id="view-title">Quotation overview</h1>
+        </div>
+        <div class="topbar-actions">
+          <span id="offline-badge" class="offline-badge">Local workspace</span>
+          <button class="button button-primary" id="top-new-btn">+ New quotation</button>
+        </div>
+      </header>
+
+      <section id="dashboard-view" class="view active-view">
+        <div class="dashboard-intro">
+          <div>
+            <p class="eyebrow orange">SMART PROPOSAL WORKSPACE</p>
+            <h2>Build a clear case for solar.</h2>
+            <p>Prepare complete, locally stored Bhanu PV Solar proposals from one streamlined workspace.</p>
+          </div>
+          <button class="button button-primary" id="new-quote-btn">Create quotation <span>+</span></button>
+        </div>
+        <div class="metric-grid">
+          <article class="metric"><p>Total quotations</p><strong id="metric-total">0</strong><i>Saved locally</i></article>
+          <article class="metric"><p>This month</p><strong id="metric-month">0</strong><i>Created this month</i></article>
+          <article class="metric"><p>Total customers</p><strong id="metric-customers">0</strong><i>Unique customers</i></article>
+          <article class="metric"><p>Average system size</p><strong id="metric-size">0 kWp</strong><i>Across all proposals</i></article>
+          <article class="metric metric-value"><p>Total quotation value</p><strong id="metric-value">Rs. 0</strong><i>Net effective value</i></article>
+        </div>
+        <section class="data-section recent-section">
+          <div class="section-heading"><div><p class="eyebrow orange">RECENT ACTIVITY</p><h2>Recent quotations</h2></div><button class="text-action show-history">View all quotations</button></div>
+          <div class="table-wrap"><table><thead><tr><th>Quotation number</th><th>Customer</th><th>System size</th><th>Net effective price</th><th>Date</th><th>Actions</th></tr></thead><tbody id="recent-table"></tbody></table></div>
+        </section>
+      </section>
+
+      <section id="editor-view" class="view">
+        <div id="view-mode-note" class="view-mode-note" hidden><span>You are viewing a saved quotation snapshot.</span><button id="return-edit-btn" class="text-action">Edit this quotation</button></div>
+        <div class="editor-actions no-print">
+          <div><p class="eyebrow orange">LIVE A4 PROPOSAL</p><h2 id="editor-heading">New quotation</h2></div>
+          <div class="editor-button-group">
+            <button class="button button-quiet" id="preview-btn">Preview</button>
+            <button class="button button-quiet" id="print-btn">Print</button>
+            <button class="button button-primary" id="pdf-btn">Download PDF</button>
+            <button class="button button-green" id="save-btn">Save quotation</button>
+          </div>
+        </div>
+        <div class="workspace">
+          <form id="quotation-form" class="form-panel no-print" autocomplete="off">
+            <div class="form-topline"><span id="form-status">Draft</span><button type="button" class="text-action" id="reset-btn">Start fresh</button></div>
+            <fieldset>
+              <legend>Customer details</legend>
+              <label>Customer name<input data-path="customer.name" required placeholder="Customer full name"></label>
+              <div class="input-pair"><label>Mobile number<input data-path="customer.mobile" inputmode="tel" placeholder="Mobile number"></label><label>Email<input data-path="customer.email" type="email" placeholder="Email address"></label></div>
+              <label>Address<textarea data-path="customer.address" rows="2" placeholder="Site address"></textarea></label>
+              <div class="input-pair"><label>City<input data-path="customer.city" placeholder="City"></label><label>State<input data-path="customer.state" placeholder="State"></label></div>
+            </fieldset>
+            <fieldset>
+              <legend>Quotation details</legend>
+              <div class="input-pair"><label>Quotation number<input data-path="quotation.number" readonly></label><label>Quotation date<input data-path="quotation.date" type="date"></label></div>
+              <label>Quotation validity<input data-path="quotation.validity" placeholder="e.g. Valid for 15 days"></label>
+            </fieldset>
+            <fieldset>
+              <legend>Solar system details</legend>
+              <div class="input-pair"><label>System size (kWp)<input data-path="system.size" type="number" min="0" step="0.01"></label><label>System location<input data-path="system.location" placeholder="e.g. Residential rooftop"></label></div>
+              <div class="input-pair"><label>Offering<input data-path="system.offering" placeholder="e.g. On-grid solar"></label><label>Power boost<input data-path="system.powerBoost" placeholder="e.g. Included"></label></div>
+              <div class="input-pair"><label>Floor height<input data-path="system.floorHeight" type="number" min="0" step="1"></label><label>Inverter location<input data-path="system.inverterLocation" placeholder="e.g. Ground floor"></label></div>
+              <label>Ladder scope<input data-path="system.ladderScope" placeholder="e.g. Included up to 2 floors"></label>
+            </fieldset>
+            <fieldset>
+              <legend>Solar panels</legend>
+              <div class="input-pair"><label>Panel brand<input data-path="panel.brand" placeholder="Panel brand"></label><label>Panel model<input data-path="panel.model" placeholder="Panel model"></label></div>
+              <div class="input-pair"><label>Panel wattage<input data-path="panel.wattage" type="number" min="0" step="1" placeholder="Watts"></label><label>Panel quantity<input data-path="panel.quantity" type="number" min="0" step="1"></label></div>
+            </fieldset>
+            <fieldset>
+              <legend>Inverter and structure</legend>
+              <div class="input-pair"><label>Inverter brand<input data-path="inverter.brand" placeholder="Inverter brand"></label><label>Inverter model<input data-path="inverter.model" placeholder="Inverter model"></label></div>
+              <div class="input-pair"><label>Inverter capacity<input data-path="inverter.capacity" placeholder="e.g. 5 kW"></label><label>Inverter quantity<input data-path="inverter.quantity" type="number" min="0" step="1"></label></div>
+              <label>Structure type<input data-path="structure.type" placeholder="e.g. Hot dip galvanized MS"></label>
+            </fieldset>
+            <fieldset>
+              <legend>Pricing details</legend>
+              <div class="input-pair"><label>Rooftop system price<input data-path="pricing.rooftopSystemPrice" type="number" min="0"></label><label>Discount<input data-path="pricing.discount" type="number" min="0"></label></div>
+              <div class="input-pair"><label>GST %<input data-path="pricing.gstPercent" type="number" min="0" step="0.1"></label><label>Subsidy<input data-path="pricing.subsidy" type="number" min="0"></label></div>
+              <div class="input-pair"><label>Other charges<input data-path="pricing.otherCharges" type="number" min="0"></label><label>Power Boost service<input data-path="pricing.powerBoostService" type="number" min="0"></label></div>
+            </fieldset>
+            <fieldset>
+              <legend>Generation and savings guarantee</legend>
+              <div class="input-pair"><label>Annual units per kWp<input data-path="generation.unitsPerKwp" type="number" min="0"></label><label>Recorded generation %<input data-path="generation.recordedPercent" type="number" min="0" max="100" step="0.1"></label></div>
+              <div class="input-pair"><label>Deemed loss %<input data-path="generation.deemedLossPercent" type="number" min="0" max="100" step="0.1"></label><label>Compensation rate / unit<input data-path="generation.compensationRate" type="number" min="0" step="0.1"></label></div>
+            </fieldset>
+            <fieldset>
+              <legend>EMI details</legend>
+              <div class="input-pair"><label>Down payment<input data-path="emi.downPayment" type="number" min="0"></label><label>Annual interest rate %<input data-path="emi.interestRate" type="number" min="0" step="0.1"></label></div>
+              <label>Processing fee %<input data-path="emi.processingFeePercent" type="number" min="0" step="0.1"></label>
+            </fieldset>
+          </form>
+          <div class="preview-shell"><div class="preview-sticky"><div class="preview-label">Proposal preview <span id="preview-number">QT</span></div><div id="quotation-preview" class="quotation-preview"></div></div></div>
+        </div>
+      </section>
+
+      <section id="history-view" class="view">
+        <div class="history-header"><div><p class="eyebrow orange">LOCAL ARCHIVE</p><h2>Old quotations</h2><p>Each record is a complete saved snapshot, protected from future configuration changes.</p></div><button class="button button-primary" id="history-new-btn">+ New quotation</button></div>
+        <div class="search-row"><label class="search-label">Search saved quotations<input id="history-search" placeholder="Customer, mobile or quotation number"></label><span id="history-count" class="result-count">0 records</span></div>
+        <div class="data-section table-wrap history-table"><table><thead><tr><th>Quotation number</th><th>Customer name</th><th>Mobile</th><th>System size</th><th>Net effective price</th><th>Date</th><th>Actions</th></tr></thead><tbody id="history-table"></tbody></table></div>
+      </section>
+    </section>
+  </main>
+  <script src="https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/jspdf@2.5.1/dist/jspdf.umd.min.js"></script>
+  <script src="script.js"></script>
+</body>
+</html>
